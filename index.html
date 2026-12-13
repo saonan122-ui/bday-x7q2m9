@@ -444,7 +444,7 @@ body::before{
   <!-- ================= 歌单 ================= -->
   <section class="list">
     <button class="list-toggle" id="listToggle" aria-expanded="false" aria-controls="tracks">
-      <span id="toggleText">还有 10 首 · 我唱给你的</span>
+      <span id="toggleText">还有其他我唱给你的歌</span>
       <span class="chev">▼</span>
     </button>
     <div class="tracks" id="tracks"></div>
@@ -738,7 +738,7 @@ var SONGS = [
     e.stopPropagation();
     var open = tracks.classList.toggle('open');
     toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    toggleText.textContent = open ? '收起列表' : ('还有 ' + (SONGS.length-1) + ' 首 · 我唱给你的');
+    toggleText.textContent = open ? '收起列表' : '还有其他我唱给你的歌';
   });
 
   load(0, false);
