@@ -4,363 +4,451 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="theme-color" content="#FDF5D3">
+<meta name="theme-color" content="#FFF6DC">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Happy Birthday</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%82%3C/text%3E%3C/svg%3E">
 <style>
-/* ============================================================
-   配色都在这一个地方改
-   ============================================================ */
+/* ==========================================================
+   调色板：整页颜色只改这里
+   ========================================================== */
 :root{
-  --paper:  #FDF5D3;   /* 背景 奶黄 */
-  --cream:  #FFFCF0;   /* 卡片 奶油白 */
-  --ink:    #5B4B42;   /* 描边 / 主文字 暖棕（不用纯黑） */
-  --ink-2:  #948178;   /* 次要文字 */
-  --pink:   #FFB3C6;   /* 马卡龙粉 */
+  --paper:  #FFF6DC;
+  --paper2: #FFEFD2;
+  --cream:  #FFFCF0;
+  --ink:    #7A4E4A;   /* 手绘描边：暖玫瑰棕 */
+  --ink-2:  #A8847E;
+  --pink:   #FFB3C6;
   --pink-d: #FF8FAE;
-  --blue:   #A2D2FF;   /* 浅蓝 */
-  --mint:   #B5EAD7;   /* 薄荷绿 */
-  --lilac:  #C7CEEA;   /* 香芋紫 */
-  --sun:    #FFD670;   /* 蛋黄 */
-  --coral:  #FF9AA2;   /* 珊瑚 */
+  --rose:   #FF9AA2;
+  --blue:   #A2D2FF;
+  --mint:   #B5EAD7;
+  --lilac:  #C7CEEA;
+  --sun:    #FFD670;
+  --peach:  #FFC9A8;
 
-  /* 手写圆体：iOS 用 Chalkboard/Marker，Windows 用 Comic Sans/Segoe Print */
   --font-round: "Chalkboard SE","Marker Felt","Comic Sans MS","Segoe Print",
                 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
-  --line: 3px;
+  --line: 3.2px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{height:100%}
 body{
-  margin:0;
-  min-height:100vh;min-height:100dvh;
-  padding:18px 16px calc(26px + env(safe-area-inset-bottom));
+  margin:0;min-height:100vh;min-height:100dvh;
+  padding:0 15px calc(26px + env(safe-area-inset-bottom));
   font-family:var(--font-round);
   color:var(--ink);
-  background:var(--paper);
+  background:
+    radial-gradient(70% 46% at 8% 4%,#FFE3E9 0%,transparent 62%),
+    radial-gradient(64% 44% at 96% 10%,#E6F2FF 0%,transparent 64%),
+    radial-gradient(70% 46% at 88% 96%,#E3FAF0 0%,transparent 62%),
+    radial-gradient(64% 44% at 4% 92%,#FFF3D0 0%,transparent 64%),
+    linear-gradient(180deg,var(--paper) 0%,var(--paper2) 55%,#FFF7E4 100%);
   overflow-x:hidden;
   display:flex;flex-direction:column;align-items:center;
 }
-
-/* 纸张颗粒感（纯内联 SVG，不联网） */
+/* 水彩纸颗粒 */
 body::before{
   content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
-  opacity:.06;mix-blend-mode:multiply;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size:120px 120px;
+  opacity:.075;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:140px 140px;
 }
+#cv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
 
-/* 彩带画布 */
-#cv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+.wrap{position:relative;z-index:2;width:100%;max-width:430px;min-width:0}
 
-.wrap{position:relative;z-index:2;width:100%;max-width:430px;min-width:0;margin:0 auto}
+/* ============ 顶部彩旗串 ============ */
+.bunting{
+  position:relative;z-index:2;width:100%;max-width:430px;
+  height:66px;margin:0 0 -6px;
+}
+.bunting svg{width:100%;height:100%;display:block;overflow:visible}
 
-/* ============================================================
-   顶部标题
-   ============================================================ */
-.head{text-align:center;padding:8px 0 2px;animation:drop .7s cubic-bezier(.2,.9,.3,1.2) both}
-@keyframes drop{from{opacity:0;transform:translateY(-14px) rotate(-2deg)}to{opacity:1;transform:none}}
-
+/* ============ 标题 ============ */
+.head{text-align:center;padding:2px 0 0;animation:drop .75s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes drop{from{opacity:0;transform:translateY(-14px) rotate(-3deg)}to{opacity:1;transform:none}}
 .title{
-  margin:0;
-  font-size:clamp(34px,10.5vw,50px);
-  line-height:1.06;font-weight:700;letter-spacing:.01em;
-  color:#fff;
-  -webkit-text-stroke:2.5px var(--ink);
-  paint-order:stroke fill;
-  text-shadow:0 5px 0 rgba(255,179,198,.75),0 10px 16px rgba(255,154,162,.35);
-  transform:rotate(-2deg);
+  margin:0;font-size:clamp(33px,10vw,48px);line-height:1.04;font-weight:700;
+  color:#fff;-webkit-text-stroke:2.6px var(--ink);
+  text-shadow:0 5px 0 rgba(255,179,198,.85),0 11px 18px rgba(255,154,162,.35);
+  transform:rotate(-2.5deg);
 }
-.title .w2{display:block;color:#fff}
-.title b{color:var(--pink);font-weight:inherit}
-.title i{color:var(--blue);font-style:normal}
-
+.title .w2{display:block}
+.title i{color:var(--pink);font-style:normal}
+.title b{color:var(--blue);font-weight:inherit}
+.title em{color:var(--sun);font-style:normal}
 .name-pill{
-  display:inline-block;margin:14px 0 0;
-  padding:7px 18px;border-radius:999px;
+  display:inline-block;margin:13px 0 0;padding:7px 17px;border-radius:999px;
   background:var(--cream);border:var(--line) solid var(--ink);
-  font-size:15px;font-weight:700;letter-spacing:.06em;
-  box-shadow:0 4px 0 rgba(255,179,198,.9);
-  transform:rotate(-1deg);
+  font-size:14.5px;font-weight:700;letter-spacing:.05em;
+  box-shadow:0 4px 0 rgba(255,179,198,.95);
+  transform:rotate(-1.2deg);
 }
 
-/* ============================================================
-   蛋糕 + 悬浮装饰
-   ============================================================ */
-.hero{position:relative;margin:6px auto 0;width:100%;max-width:340px;height:250px}
-.cake{width:100%;height:100%;overflow:visible}
-
-.flame{transform-origin:50% 100%;animation:flicker .55s ease-in-out infinite alternate}
+/* ============ 主视觉 ============ */
+.hero{position:relative;margin:4px auto 0;width:100%;max-width:370px}
+.hero svg.scene{width:100%;height:auto;display:block;overflow:visible}
+.scene .flame{transform-origin:180px 74px;animation:flicker .5s ease-in-out infinite alternate}
 @keyframes flicker{
-  from{transform:scale(1,1) rotate(-2deg)}
-  to  {transform:scale(1.08,.92) rotate(2deg)}
+  from{transform:scale(1,1) rotate(-1.6deg)}
+  to  {transform:scale(1.07,.94) rotate(1.6deg)}
 }
-.glow{animation:glowPulse 1.8s ease-in-out infinite alternate;transform-origin:center}
-@keyframes glowPulse{from{opacity:.35;transform:scale(.9)}to{opacity:.7;transform:scale(1.1)}}
+.scene .glow{animation:glowPulse 1.9s ease-in-out infinite alternate}
+@keyframes glowPulse{from{opacity:.28}to{opacity:.62}}
+.scene .bob1{animation:bob 4.6s ease-in-out infinite alternate;transform-origin:center}
+.scene .bob2{animation:bob 5.8s ease-in-out infinite alternate;transform-origin:center;animation-delay:.7s}
+.scene .bob3{animation:bob 5.1s ease-in-out infinite alternate;transform-origin:center;animation-delay:1.3s}
+@keyframes bob{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-9px) rotate(3deg)}}
 
-.deco{position:absolute;pointer-events:none;animation:floaty ease-in-out infinite alternate}
-@keyframes floaty{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-13px) rotate(5deg)}}
-.deco.g1{width:52px;left:-6px;top:64px;animation-duration:4.2s}
-.deco.g2{width:44px;right:-2px;top:112px;animation-duration:5.4s;animation-delay:.8s}
-.deco.b1{width:38px;left:14px;top:6px;animation-duration:6s;animation-delay:.4s}
-.deco.b2{width:32px;right:20px;top:20px;animation-duration:5s;animation-delay:1.4s}
-
-/* ============================================================
-   音乐卡片
-   ============================================================ */
+/* ============ 音乐卡片 ============ */
 .music{
-  margin:2px 0 0;padding:18px 18px 16px;
-  background:var(--cream);
-  border:var(--line) solid var(--ink);
-  border-radius:26px;
-  box-shadow:0 7px 0 rgba(199,206,234,.85),0 16px 26px -16px rgba(91,75,66,.4);
+  margin:6px 0 0;padding:16px 17px 15px;
+  background:var(--cream);border:var(--line) solid var(--ink);border-radius:26px;
+  box-shadow:0 7px 0 rgba(199,206,234,.9),0 16px 26px -16px rgba(122,78,74,.4);
   text-align:center;
   animation:rise .8s cubic-bezier(.2,.8,.2,1) both;
 }
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-
 .play{
   display:flex;align-items:center;justify-content:center;
-  width:78px;height:78px;margin:2px auto 0;
-  border-radius:50%;border:var(--line) solid var(--ink);
-  background:var(--pink);
-  box-shadow:0 6px 0 rgba(255,143,174,.9),0 0 0 8px rgba(255,179,198,.28);
+  width:76px;height:76px;margin:2px auto 0;border-radius:50%;
+  border:var(--line) solid var(--ink);background:var(--pink);
+  box-shadow:0 6px 0 rgba(255,143,174,.95),0 0 0 8px rgba(255,179,198,.3);
   cursor:pointer;position:relative;
   transition:transform .14s cubic-bezier(.34,1.56,.64,1),box-shadow .2s ease;
 }
-.play:active{transform:translateY(4px) scale(.97);box-shadow:0 2px 0 rgba(255,143,174,.9),0 0 0 8px rgba(255,179,198,.2)}
+.play:active{transform:translateY(4px) scale(.97);box-shadow:0 2px 0 rgba(255,143,174,.95),0 0 0 8px rgba(255,179,198,.22)}
 .play .ico{
   width:0;height:0;margin-left:5px;
-  border-left:20px solid #fff;
-  border-top:12px solid transparent;border-bottom:12px solid transparent;
-  filter:drop-shadow(0 2px 0 rgba(91,75,66,.55));
-  transition:all .2s ease;
+  border-left:19px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent;
+  filter:drop-shadow(0 2px 0 rgba(122,78,74,.5));transition:all .2s ease;
 }
-.is-playing .play .ico{
-  width:15px;height:20px;margin-left:0;border:0;
-  border-left:5.5px solid #fff;border-right:5.5px solid #fff;
-}
+.is-playing .play .ico{width:15px;height:20px;margin-left:0;border:0;border-left:5.5px solid #fff;border-right:5.5px solid #fff}
+.hint{margin:11px 0 0;font-size:12.5px;color:var(--ink-2)}
+.now{margin:13px 0 0;font-size:13px;font-weight:700;color:#E4658F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.hint{margin:12px 0 0;font-size:12.5px;color:var(--ink-2)}
-.now{
-  margin:14px 0 0;font-size:13px;font-weight:700;color:#E4658F;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-
-/* 进度条（可拖拽） */
-.seek{position:relative;margin:8px 2px 0;padding:12px 0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.seek{position:relative;margin:7px 2px 0;padding:12px 0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
 .track{
-  height:16px;border-radius:10px;
-  background:#FFF2D6;
-  border:var(--line) solid var(--ink);
-  box-shadow:inset 0 2px 0 rgba(91,75,66,.12);
-  overflow:hidden;
+  height:16px;border-radius:10px;background:#FFF2D6;
+  border:var(--line) solid var(--ink);box-shadow:inset 0 2px 0 rgba(122,78,74,.12);overflow:hidden;
 }
 .track i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--pink),var(--sun));transition:width .1s linear}
 .knob{
-  position:absolute;top:50%;left:0;width:20px;height:20px;margin:-10px 0 0 -10px;
-  border-radius:50%;background:#fff;border:var(--line) solid var(--ink);
-  box-shadow:0 2px 0 rgba(255,143,174,.8);
-  transition:transform .14s cubic-bezier(.34,1.56,.64,1),left .1s linear;
-  pointer-events:none;
+  position:absolute;top:50%;left:0;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;
+  background:#fff;border:var(--line) solid var(--ink);box-shadow:0 2px 0 rgba(255,143,174,.85);
+  transition:transform .14s cubic-bezier(.34,1.56,.64,1),left .1s linear;pointer-events:none;
 }
 .seek.dragging .knob{transform:scale(1.22)}
 .times{display:flex;justify-content:space-between;margin:2px 4px 0;font-size:11.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
 
-/* ============================================================
-   便签纸
-   ============================================================ */
+/* ============ 便签纸 ============ */
 .note{
-  position:relative;margin:20px 6px 0;padding:24px 20px 20px;
-  background:#FFFDF0;
-  border:var(--line) solid var(--ink);
-  border-radius:14px;
-  box-shadow:0 6px 0 rgba(181,234,215,.9),0 16px 24px -16px rgba(91,75,66,.4);
-  transform:rotate(-1.4deg);
-  text-align:left;
-  font-size:13.5px;line-height:2.05;
+  position:relative;margin:22px 5px 0;padding:25px 20px 20px;
+  background:#FFFDF0;border:var(--line) solid var(--ink);border-radius:16px;
+  box-shadow:0 6px 0 rgba(181,234,215,.95),0 16px 24px -16px rgba(122,78,74,.4);
+  transform:rotate(-1.4deg);text-align:left;font-size:13.5px;line-height:2.05;
 }
 .note::before{
-  content:"";position:absolute;left:50%;top:-13px;width:80px;height:22px;
-  margin-left:-40px;background:rgba(162,210,255,.85);
-  border:2px solid rgba(91,75,66,.55);
+  content:"";position:absolute;left:50%;top:-13px;width:80px;height:22px;margin-left:-40px;
+  background:rgba(162,210,255,.9);border:2px solid rgba(122,78,74,.55);
   border-radius:4px;transform:rotate(2.5deg);
 }
 .note p{margin:0 0 .85em;overflow-wrap:break-word}
 .note p:last-child{margin-bottom:0}
 .note .sign{text-align:right;color:var(--ink-2);font-size:12.5px}
 
-/* ============================================================
-   歌单
-   ============================================================ */
+/* ============ 歌单 ============ */
 .list{margin:20px 0 0}
 .list-toggle{
-  display:flex;align-items:center;justify-content:center;gap:8px;
-  width:100%;padding:12px 14px;
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 14px;
   background:var(--mint);border:var(--line) solid var(--ink);border-radius:18px;
-  color:var(--ink);font-family:inherit;font-size:13px;font-weight:700;
-  cursor:pointer;box-shadow:0 5px 0 rgba(143,214,192,.95);
+  color:var(--ink);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;
+  box-shadow:0 5px 0 rgba(143,214,192,.95);
   transition:transform .14s cubic-bezier(.34,1.56,.64,1),box-shadow .16s ease;
 }
 .list-toggle:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(143,214,192,.95)}
 .list-toggle .chev{font-size:10px;transition:transform .3s ease}
 .list-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
-
 .tracks{max-height:0;overflow:hidden;transition:max-height .45s ease}
 .tracks.open{max-height:1500px}
 .trk{
-  display:flex;align-items:center;gap:9px;width:100%;
-  margin-top:8px;padding:10px 12px;
-  background:var(--cream);
-  border:2.5px solid rgba(91,75,66,.85);border-radius:14px;
-  color:var(--ink);font-family:inherit;font-size:13px;text-align:left;
-  cursor:pointer;
+  display:flex;align-items:center;gap:9px;width:100%;margin-top:8px;padding:10px 12px;
+  background:var(--cream);border:2.6px solid rgba(122,78,74,.85);border-radius:14px;
+  color:var(--ink);font-family:inherit;font-size:13px;text-align:left;cursor:pointer;
   transition:transform .14s cubic-bezier(.34,1.56,.64,1),background .18s ease;
 }
 .trk:active{transform:scale(.98)}
 .trk-n{flex:0 0 22px;font-size:11.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .trk-t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trk-d{flex:0 0 auto;font-size:11px;color:var(--ink-2);font-variant-numeric:tabular-nums}
-.trk.on{background:var(--pink);border-color:var(--ink);box-shadow:0 4px 0 rgba(255,143,174,.9)}
+.trk.on{background:var(--pink);box-shadow:0 4px 0 rgba(255,143,174,.95)}
 .trk.on .trk-t{font-weight:700}
 .trk.on .trk-n::before{content:"♪ ";font-weight:700}
 .trk.on .trk-n{color:var(--ink)}
 
-/* ============================================================
-   底部按钮
-   ============================================================ */
+/* ============ 底部按钮 ============ */
 .blow{
-  display:flex;align-items:center;justify-content:center;gap:9px;
-  width:100%;margin:22px 0 0;padding:16px 20px;
-  background:var(--sun);
-  border:var(--line) solid var(--ink);border-radius:22px;
-  color:var(--ink);font-family:inherit;font-size:16px;font-weight:700;letter-spacing:.04em;
-  cursor:pointer;
-  box-shadow:0 7px 0 rgba(233,183,80,.95),0 16px 24px -14px rgba(91,75,66,.45);
+  display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin:20px 0 0;padding:15px 20px;
+  background:var(--sun);border:var(--line) solid var(--ink);border-radius:22px;
+  color:var(--ink);font-family:inherit;font-size:16px;font-weight:700;letter-spacing:.03em;cursor:pointer;
+  box-shadow:0 7px 0 rgba(233,183,80,.95),0 16px 24px -14px rgba(122,78,74,.45);
   transition:transform .14s cubic-bezier(.34,1.56,.64,1),box-shadow .16s ease;
 }
 .blow:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(233,183,80,.95)}
 .blow .em{font-size:19px}
+.foot{margin:16px 0 0;text-align:center;font-size:10.5px;letter-spacing:.15em;color:var(--ink-2);opacity:.9}
 
-.foot{margin:18px 0 0;text-align:center;font-size:10.5px;letter-spacing:.16em;color:var(--ink-2);opacity:.85}
-
-/* ============================================================
-   弹窗
-   ============================================================ */
+/* ============ 弹窗 ============ */
 .mask{
-  position:fixed;inset:0;z-index:20;
-  background:rgba(91,75,66,.42);
+  position:fixed;inset:0;z-index:20;background:rgba(122,78,74,.4);
   display:flex;align-items:center;justify-content:center;padding:24px;
   opacity:0;pointer-events:none;transition:opacity .28s ease;
 }
 .mask.on{opacity:1;pointer-events:auto}
 .pop{
   width:100%;max-width:320px;padding:26px 22px 20px;
-  background:var(--cream);
-  border:var(--line) solid var(--ink);border-radius:24px;
-  box-shadow:0 9px 0 rgba(255,179,198,.95),0 22px 40px -18px rgba(91,75,66,.5);
-  text-align:center;
-  transform:scale(.7) rotate(-4deg);opacity:0;
+  background:var(--cream);border:var(--line) solid var(--ink);border-radius:24px;
+  box-shadow:0 9px 0 rgba(255,179,198,.95),0 22px 40px -18px rgba(122,78,74,.5);
+  text-align:center;transform:scale(.7) rotate(-4deg);opacity:0;
   transition:transform .38s cubic-bezier(.34,1.56,.64,1),opacity .3s ease;
 }
 .mask.on .pop{transform:scale(1) rotate(-1deg);opacity:1}
-.pop h2{
-  margin:0 0 10px;font-size:26px;color:var(--pink-d);
-  -webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill;
-}
-.pop p{margin:0 0 18px;font-size:13.5px;line-height:1.9;color:var(--ink)}
+.pop h2{margin:0 0 10px;font-size:26px;color:var(--pink-d);-webkit-text-stroke:1.5px var(--ink)}
+.pop p{margin:0 0 18px;font-size:13.5px;line-height:1.9}
 .pop button{
-  width:100%;padding:13px;border-radius:16px;
-  background:var(--pink);border:var(--line) solid var(--ink);
-  color:var(--ink);font-family:inherit;font-size:15px;font-weight:700;
-  cursor:pointer;box-shadow:0 5px 0 rgba(255,143,174,.95);
+  width:100%;padding:13px;border-radius:16px;background:var(--pink);
+  border:var(--line) solid var(--ink);color:var(--ink);font-family:inherit;
+  font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 5px 0 rgba(255,143,174,.95);
   transition:transform .14s cubic-bezier(.34,1.56,.64,1),box-shadow .16s ease;
 }
 .pop button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(255,143,174,.95)}
 </style>
 </head>
 <body>
-
 <canvas id="cv" aria-hidden="true"></canvas>
+
+<!-- ================= 彩旗串 ================= -->
+<div class="bunting" aria-hidden="true">
+  <svg viewBox="0 0 390 66" preserveAspectRatio="none">
+    <path d="M-4 6 Q195 24 394 6" fill="none" stroke="#7A4E4A" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>
+    <g stroke="#7A4E4A" stroke-width="2.6" stroke-linejoin="round">
+      <path d="M14 8 L36 8 L25 34 Z"   fill="#FFB3C6"/>
+      <path d="M56 10.3 L78 10.3 L67 36.3 Z" fill="#FFD670"/>
+      <path d="M98 12.2 L120 12.2 L109 38.2 Z" fill="#B5EAD7"/>
+      <path d="M140 13.5 L162 13.5 L151 39.5 Z" fill="#A2D2FF"/>
+      <path d="M182 14 L204 14 L193 40 Z"    fill="#FF9AA2"/>
+      <path d="M224 13.5 L246 13.5 L235 39.5 Z" fill="#C7CEEA"/>
+      <path d="M266 12.2 L288 12.2 L277 38.2 Z" fill="#FFD670"/>
+      <path d="M308 10.3 L330 10.3 L319 36.3 Z" fill="#B5EAD7"/>
+      <path d="M350 8 L372 8 L361 34 Z"     fill="#FFB3C6"/>
+    </g>
+  </svg>
+</div>
 
 <div class="wrap">
 
-  <!-- ================= 顶部标题 ================= -->
+  <!-- ================= 标题 ================= -->
   <header class="head">
-    <h1 class="title">Happy<span class="w2"><i>Birth</i><b>day</b></span></h1>
+    <h1 class="title">Happy<span class="w2"><i>Birth</i><b>day</b><em>!</em></span></h1>
     <p class="name-pill">🎂 给小陈宝宝</p>
   </header>
 
-  <!-- ================= 蛋糕 + 装饰 ================= -->
+  <!-- ================= 主视觉 ================= -->
   <div class="hero">
-    <!-- 星星气球 -->
-    <svg class="deco b1" viewBox="0 0 40 76" aria-hidden="true">
-      <path d="M20 2 L23.5 11 L33 11.5 L25.5 17.5 L28 27 L20 21.5 L12 27 L14.5 17.5 L7 11.5 L16.5 11 Z"
-            fill="#A2D2FF" stroke="#5B4B42" stroke-width="2.6" stroke-linejoin="round"/>
-      <path d="M20 27 C16 40 24 50 20 64" fill="none" stroke="#5B4B42" stroke-width="2.2" stroke-linecap="round"/>
-    </svg>
-    <svg class="deco b2" viewBox="0 0 40 76" aria-hidden="true">
-      <path d="M20 2 L23.5 11 L33 11.5 L25.5 17.5 L28 27 L20 21.5 L12 27 L14.5 17.5 L7 11.5 L16.5 11 Z"
-            fill="#B5EAD7" stroke="#5B4B42" stroke-width="2.6" stroke-linejoin="round"/>
-      <path d="M20 27 C24 40 16 50 20 64" fill="none" stroke="#5B4B42" stroke-width="2.2" stroke-linecap="round"/>
-    </svg>
+    <svg class="scene" viewBox="0 0 360 336" aria-hidden="true">
+      <defs>
+        <linearGradient id="gPink" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FFCFDB"/><stop offset="1" stop-color="#FF9EB8"/>
+        </linearGradient>
+        <linearGradient id="gLilac" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#DFE4F5"/><stop offset="1" stop-color="#BCC5E8"/>
+        </linearGradient>
+        <linearGradient id="gCream" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FFFDF4"/><stop offset="1" stop-color="#FFEFC9"/>
+        </linearGradient>
+        <linearGradient id="gBow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FFC2D1"/><stop offset="1" stop-color="#FF93AE"/>
+        </linearGradient>
+        <radialGradient id="gFlame" cx="50%" cy="72%" r="70%">
+          <stop offset="0" stop-color="#FFF0B8"/>
+          <stop offset=".45" stop-color="#FFC9A8"/>
+          <stop offset="1" stop-color="#FF8FB0"/>
+        </radialGradient>
+        <radialGradient id="gTable" cx="50%" cy="30%" r="75%">
+          <stop offset="0" stop-color="#FFE2E9"/><stop offset="1" stop-color="#FFCDD9"/>
+        </radialGradient>
+        <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="4"/>
+        </filter>
+      </defs>
 
-    <!-- 礼物盒 -->
-    <svg class="deco g1" viewBox="0 0 60 56" aria-hidden="true">
-      <rect x="5" y="20" width="50" height="32" rx="6" fill="#C7CEEA" stroke="#5B4B42" stroke-width="2.8"/>
-      <rect x="26" y="20" width="8" height="32" fill="#FFD670" stroke="#5B4B42" stroke-width="2.4"/>
-      <rect x="2" y="12" width="56" height="12" rx="5" fill="#FFB3C6" stroke="#5B4B42" stroke-width="2.8"/>
-      <path d="M30 12 c-8 -12 -18 -6 -12 1 c3 3 9 0 12 -1 z" fill="#FFD670" stroke="#5B4B42" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M30 12 c8 -12 18 -6 12 1 c-3 3 -9 0 -12 -1 z" fill="#FFD670" stroke="#5B4B42" stroke-width="2.4" stroke-linejoin="round"/>
-    </svg>
-    <svg class="deco g2" viewBox="0 0 60 56" aria-hidden="true">
-      <rect x="5" y="20" width="50" height="32" rx="6" fill="#A2D2FF" stroke="#5B4B42" stroke-width="2.8"/>
-      <rect x="26" y="20" width="8" height="32" fill="#B5EAD7" stroke="#5B4B42" stroke-width="2.4"/>
-      <rect x="2" y="12" width="56" height="12" rx="5" fill="#FFD670" stroke="#5B4B42" stroke-width="2.8"/>
-      <path d="M30 12 c-8 -12 -18 -6 -12 1 c3 3 9 0 12 -1 z" fill="#FF9AA2" stroke="#5B4B42" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M30 12 c8 -12 18 -6 12 1 c-3 3 -9 0 -12 -1 z" fill="#FF9AA2" stroke="#5B4B42" stroke-width="2.4" stroke-linejoin="round"/>
-    </svg>
-
-    <!-- 双层蛋糕 -->
-    <svg class="cake" viewBox="0 0 240 212" aria-hidden="true">
-      <!-- 烛光光晕 -->
-      <circle class="glow" cx="120" cy="26" r="22" fill="#FFD670"/>
-      <!-- 火焰 -->
-      <g class="flame">
-        <path d="M120 6 C126 16 131 21 131 27 a11 11 0 0 1 -22 0 c0 -6 5 -11 11 -21 z"
-              fill="#FFB347" stroke="#5B4B42" stroke-width="2.6" stroke-linejoin="round"/>
-        <path d="M120 16 C123 21 125 24 125 27 a5 5 0 0 1 -10 0 c0 -3 2 -6 5 -11 z" fill="#FFF3B0"/>
+      <!-- 背景散落装饰 -->
+      <g opacity=".75">
+        <path d="M40 40 q7 -11 14 0 q-7 11 -14 0" fill="#FF9AA2"/>
+        <path d="M312 40 q6 -9 12 0 q-6 9 -12 0" fill="#A2D2FF"/>
+        <path d="M28 128 l7 -10 l7 10 l-7 10 z" fill="#FFD670"/>
+        <path d="M330 150 l6 -9 l6 9 l-6 9 z" fill="#B5EAD7"/>
+        <path d="M74 196 q6 -9 12 0 q-6 9 -12 0" fill="#C7CEEA"/>
+        <path d="M300 96 l6 -9 l6 9 l-6 9 z" fill="#FFB3C6"/>
+        <path d="M22 236 q7 -11 14 0 q-7 11 -14 0" fill="#FFD670"/>
       </g>
-      <!-- 烛身 -->
-      <rect x="115" y="38" width="10" height="40" rx="4" fill="#FF9AA2" stroke="#5B4B42" stroke-width="2.8"/>
-      <path d="M120 38 v-5" stroke="#5B4B42" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M115 50 h10 M115 64 h10" stroke="#FFD670" stroke-width="3" stroke-linecap="round"/>
-      <!-- 上层蛋糕 -->
-      <rect x="68" y="76" width="104" height="50" rx="14" fill="#C7CEEA" stroke="#5B4B42" stroke-width="3.2"/>
-      <path d="M68 76 H172 V88 Q165.5 106 159 88 Q152.5 106 146 88 Q139.5 106 133 88 Q126.5 106 120 88 Q113.5 106 107 88 Q100.5 106 94 88 Q87.5 106 81 88 Q74.5 106 68 88 Z"
-            fill="#FFFCF0" stroke="#5B4B42" stroke-width="3.2" stroke-linejoin="round"/>
-      <!-- 上层彩屑 -->
-      <circle cx="86" cy="108" r="3.2" fill="#FFD670"/>
-      <circle cx="106" cy="114" r="3.2" fill="#FF9AA2"/>
-      <circle cx="134" cy="110" r="3.2" fill="#B5EAD7"/>
-      <circle cx="152" cy="116" r="3.2" fill="#FFD670"/>
-      <circle cx="120" cy="112" r="3.2" fill="#A2D2FF"/>
-      <!-- 下层蛋糕 -->
-      <rect x="44" y="122" width="152" height="64" rx="16" fill="#FFB3C6" stroke="#5B4B42" stroke-width="3.2"/>
-      <path d="M44 122 H196 V134 Q186.5 152 177 134 Q167.5 152 158 134 Q148.5 152 139 134 Q129.5 152 120 134 Q110.5 152 101 134 Q91.5 152 82 134 Q72.5 152 63 134 Q53.5 152 44 134 Z"
-            fill="#FFFCF0" stroke="#5B4B42" stroke-width="3.2" stroke-linejoin="round"/>
-      <!-- 下层彩屑 -->
-      <circle cx="66" cy="158" r="3.4" fill="#A2D2FF"/>
-      <circle cx="90" cy="166" r="3.4" fill="#FFD670"/>
-      <circle cx="116" cy="160" r="3.4" fill="#B5EAD7"/>
-      <circle cx="142" cy="168" r="3.4" fill="#FF9AA2"/>
-      <circle cx="166" cy="158" r="3.4" fill="#C7CEEA"/>
-      <circle cx="80" cy="176" r="3.4" fill="#FF9AA2"/>
-      <circle cx="130" cy="178" r="3.4" fill="#A2D2FF"/>
-      <circle cx="158" cy="176" r="3.4" fill="#FFD670"/>
+      <!-- 卷曲丝带 -->
+      <g fill="none" stroke="#FFC9A8" stroke-width="3" stroke-linecap="round" opacity=".9">
+        <path d="M258 26 c2 -13 19 -13 19 -1 c0 11 -14 13 -13 2"/>
+        <path d="M96 22 c-2 11 -16 12 -16 1 c0 -9 11 -11 11 -2"/>
+      </g>
+
+      <!-- 星星气球 -->
+      <g class="bob2">
+        <path d="M300 40 L305 53 L318 54 L308 63 L311 76 L300 69 L289 76 L292 63 L282 54 L295 53 Z"
+              fill="#FFD670" stroke="#7A4E4A" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M300 76 C296 96 306 108 301 132" fill="none" stroke="#7A4E4A" stroke-width="2.2" stroke-linecap="round"/>
+      </g>
+      <!-- 小熊气球 -->
+      <g class="bob1">
+        <circle cx="332" cy="96" r="6" fill="#FFB3C6" stroke="#7A4E4A" stroke-width="2.6"/>
+        <circle cx="352" cy="96" r="6" fill="#FFB3C6" stroke="#7A4E4A" stroke-width="2.6"/>
+        <circle cx="342" cy="104" r="15" fill="#FFB3C6" stroke="#7A4E4A" stroke-width="3"/>
+        <circle cx="336" cy="102" r="1.8" fill="#7A4E4A"/>
+        <circle cx="348" cy="102" r="1.8" fill="#7A4E4A"/>
+        <path d="M339 108 q3 3 6 0" fill="none" stroke="#7A4E4A" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M342 119 C338 132 348 140 344 152" fill="none" stroke="#7A4E4A" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <!-- 爱心气球 -->
+      <g class="bob3">
+        <path d="M44 52 c-4 -6 -13 -5 -13 3 c0 7 9 11 13 15 c4 -4 13 -8 13 -15 c0 -8 -9 -9 -13 -3 z"
+              fill="#FF9AA2" stroke="#7A4E4A" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M44 70 C40 82 50 90 46 102" fill="none" stroke="#7A4E4A" stroke-width="2" stroke-linecap="round"/>
+      </g>
+
+      <!-- 桌布 -->
+      <ellipse cx="180" cy="308" rx="172" ry="26" fill="url(#gTable)"/>
+      <ellipse cx="180" cy="308" rx="172" ry="26" fill="none" stroke="#7A4E4A" stroke-width="2.6" opacity=".55"/>
+
+      <!-- 左侧礼物 -->
+      <g stroke="#7A4E4A" stroke-width="3" stroke-linejoin="round">
+        <rect x="58" y="246" width="44" height="30" rx="6" fill="#FFD670"/>
+        <rect x="54" y="236" width="52" height="12" rx="5" fill="#FFB3C6"/>
+        <rect x="76" y="236" width="7" height="40" fill="#B5EAD7" stroke="none"/>
+        <path d="M80 236 c-6 -10 -15 -5 -10 1 c3 3 7 1 10 -1 z" fill="#B5EAD7"/>
+        <path d="M80 236 c6 -10 15 -5 10 1 c-3 3 -7 1 -10 -1 z" fill="#B5EAD7"/>
+
+        <rect x="8" y="268" width="54" height="34" rx="7" fill="#B5EAD7"/>
+        <rect x="4" y="256" width="62" height="13" rx="6" fill="#A2D2FF"/>
+        <rect x="31" y="256" width="8" height="46" fill="#FFD670" stroke="none"/>
+        <path d="M35 256 c-6 -11 -16 -5 -11 1 c3 3 8 1 11 -1 z" fill="#FFD670"/>
+        <path d="M35 256 c6 -11 16 -5 11 1 c-3 3 -8 1 -11 -1 z" fill="#FFD670"/>
+      </g>
+
+      <!-- 右侧礼物 + 梯子 -->
+      <g stroke="#7A4E4A" stroke-width="3" stroke-linejoin="round">
+        <rect x="286" y="274" width="58" height="34" rx="7" fill="#FFB3C6"/>
+        <rect x="282" y="262" width="66" height="13" rx="6" fill="#C7CEEA"/>
+        <rect x="311" y="262" width="8" height="46" fill="#FFD670" stroke="none"/>
+      </g>
+      <g stroke="#FFD670" stroke-width="6.5" stroke-linecap="round">
+        <path d="M322 284 L306 180"/>
+        <path d="M337 288 L321 184"/>
+        <path d="M318.8 261.6 L332.8 265.6"/>
+        <path d="M314.8 236.1 L328.8 240.1"/>
+        <path d="M310.8 210.6 L324.8 214.6"/>
+        <path d="M307.6 189.4 L321.6 193.4"/>
+      </g>
+      <g stroke="#7A4E4A" stroke-width="1.4" stroke-linecap="round" opacity=".5">
+        <path d="M322 284 L306 180"/><path d="M337 288 L321 184"/>
+      </g>
+
+      <!-- 棒棒糖 -->
+      <g stroke="#7A4E4A" stroke-width="2.8">
+        <path d="M262 286 L268 246" fill="none" stroke-linecap="round"/>
+        <circle cx="269" cy="238" r="13" fill="#B5EAD7"/>
+        <path d="M269 238 m-7 0 a7 7 0 1 1 7 7 a4 4 0 1 1 -4 -4" fill="none" stroke-width="2.2"/>
+        <path d="M288 290 L292 258" fill="none" stroke-linecap="round"/>
+        <circle cx="293" cy="250" r="11" fill="#FF9AA2"/>
+        <path d="M293 250 m-6 0 a6 6 0 1 1 6 6 a3.4 3.4 0 1 1 -3.4 -3.4" fill="none" stroke-width="2"/>
+      </g>
+
+      <!-- ======= 蛋糕 ======= -->
       <!-- 盘子 -->
-      <ellipse cx="120" cy="194" rx="98" ry="12" fill="#B5EAD7" stroke="#5B4B42" stroke-width="3.2"/>
+      <ellipse cx="180" cy="294" rx="114" ry="14" fill="#FFF6E5" stroke="#7A4E4A" stroke-width="3.2"/>
+      <!-- 下层 -->
+      <rect x="68" y="224" width="224" height="62" rx="18" fill="url(#gPink)" stroke="#7A4E4A" stroke-width="3.4"/>
+      <path d="M68 224 H292 V238 Q278 258 264 238 Q250 258 236 238 Q222 258 208 238 Q194 258 180 238 Q166 258 152 238 Q138 258 124 238 Q110 258 96 238 Q82 258 68 238 Z"
+            fill="url(#gCream)" stroke="#7A4E4A" stroke-width="3.4" stroke-linejoin="round"/>
+      <!-- 下层糖球 -->
+      <g stroke="#7A4E4A" stroke-width="2.2">
+        <circle cx="84"  cy="252" r="5.6" fill="#FFD670"/>
+        <circle cx="108" cy="257" r="5.6" fill="#B5EAD7"/>
+        <circle cx="132" cy="252" r="5.6" fill="#A2D2FF"/>
+        <circle cx="156" cy="258" r="5.6" fill="#FF9AA2"/>
+        <circle cx="180" cy="252" r="5.6" fill="#FFFCF0"/>
+        <circle cx="204" cy="258" r="5.6" fill="#FFD670"/>
+        <circle cx="228" cy="252" r="5.6" fill="#B5EAD7"/>
+        <circle cx="252" cy="257" r="5.6" fill="#A2D2FF"/>
+        <circle cx="276" cy="252" r="5.6" fill="#FF9AA2"/>
+      </g>
+      <!-- 下层彩屑 -->
+      <g stroke="none">
+        <rect x="88" y="272" width="9" height="4" rx="2" fill="#A2D2FF" transform="rotate(-18 92 274)"/>
+        <rect x="126" y="268" width="9" height="4" rx="2" fill="#FFD670" transform="rotate(12 130 270)"/>
+        <rect x="196" y="272" width="9" height="4" rx="2" fill="#B5EAD7" transform="rotate(-10 200 274)"/>
+        <rect x="242" y="268" width="9" height="4" rx="2" fill="#FF9AA2" transform="rotate(16 246 270)"/>
+      </g>
+
+      <!-- 上层 -->
+      <rect x="100" y="166" width="160" height="58" rx="16" fill="url(#gLilac)" stroke="#7A4E4A" stroke-width="3.4"/>
+      <path d="M100 166 H260 V180 Q250 200 240 180 Q230 200 220 180 Q210 200 200 180 Q190 200 180 180 Q170 200 160 180 Q150 200 140 180 Q130 200 120 180 Q110 200 100 180 Z"
+            fill="url(#gCream)" stroke="#7A4E4A" stroke-width="3.4" stroke-linejoin="round"/>
+
+      <!-- 蜡烛（在蝴蝶结后面） -->
+      <rect x="174" y="78" width="12" height="92" rx="5" fill="url(#gCream)" stroke="#7A4E4A" stroke-width="3"/>
+      <path d="M174 92 q6 6 0 12 q-6 6 0 12" fill="none" stroke="#FFD670" stroke-width="3"/>
+      <path d="M186 100 q-6 6 0 12 q6 6 0 12" fill="none" stroke="#FFD670" stroke-width="3"/>
+      <path d="M180 78 v-6" stroke="#7A4E4A" stroke-width="2.8" stroke-linecap="round"/>
+      <!-- 火焰 -->
+      <circle class="glow" cx="180" cy="52" r="30" fill="#FFD670" filter="url(#soft)"/>
+      <g class="flame">
+        <path d="M180 22 C188 40 197 52 197 62 a17 17 0 0 1 -34 0 c0 -10 9 -22 17 -40 z"
+              fill="url(#gFlame)" stroke="#7A4E4A" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M180 44 C184 54 187 58 187 63 a7 7 0 0 1 -14 0 c0 -5 3 -9 7 -19 z" fill="#FFF6D0"/>
+      </g>
+
+      <!-- 大蝴蝶结 -->
+      <g stroke="#7A4E4A" stroke-width="3.2" stroke-linejoin="round">
+        <ellipse cx="140" cy="172" rx="40" ry="24" fill="url(#gBow)" transform="rotate(-16 140 172)"/>
+        <ellipse cx="220" cy="172" rx="40" ry="24" fill="url(#gBow)" transform="rotate(16 220 172)"/>
+        <path d="M180 170 l-14 34 l14 -10 l14 10 z" fill="#FF9AA2"/>
+        <circle cx="180" cy="171" r="13" fill="#FF93AE"/>
+      </g>
+
+      <!-- 坐着的小熊 -->
+      <g stroke="#7A4E4A" stroke-width="2.8" stroke-linejoin="round">
+        <ellipse cx="180" cy="206" rx="23" ry="18" fill="url(#gCream)"/>
+        <ellipse cx="159" cy="204" rx="8" ry="5" fill="#FFEFC9" transform="rotate(-24 159 204)"/>
+        <ellipse cx="201" cy="204" rx="8" ry="5" fill="#FFEFC9" transform="rotate(24 201 204)"/>
+        <circle cx="164" cy="152" r="8.5" fill="#FFEFC9"/>
+        <circle cx="196" cy="152" r="8.5" fill="#FFEFC9"/>
+        <circle cx="164" cy="152" r="4" fill="#FFB3C6" stroke="none"/>
+        <circle cx="196" cy="152" r="4" fill="#FFB3C6" stroke="none"/>
+        <circle cx="180" cy="168" r="19" fill="url(#gCream)"/>
+        <circle cx="173" cy="166" r="2.3" fill="#7A4E4A" stroke="none"/>
+        <circle cx="187" cy="166" r="2.3" fill="#7A4E4A" stroke="none"/>
+        <ellipse cx="180" cy="175" rx="7.5" ry="5.5" fill="#FFF9E8"/>
+        <ellipse cx="180" cy="172" rx="2.8" ry="2.1" fill="#7A4E4A" stroke="none"/>
+        <path d="M175 177 q5 4 10 0" fill="none" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="166" cy="173" rx="4.2" ry="2.6" fill="#FFB3C6" stroke="none" opacity=".95"/>
+        <ellipse cx="194" cy="173" rx="4.2" ry="2.6" fill="#FFB3C6" stroke="none" opacity=".95"/>
+      </g>
+
+      <!-- 桌面散落小物 -->
+      <g opacity=".9">
+        <path d="M96 318 q5 -8 10 0 q-5 8 -10 0" fill="#FF9AA2"/>
+        <path d="M212 320 q5 -8 10 0 q-5 8 -10 0" fill="#A2D2FF"/>
+        <circle cx="132" cy="322" r="3.4" fill="#FFD670"/>
+        <circle cx="256" cy="316" r="3.4" fill="#B5EAD7"/>
+        <circle cx="60" cy="312" r="3.4" fill="#C7CEEA"/>
+      </g>
     </svg>
   </div>
 
@@ -369,7 +457,6 @@ body::before{
     <button class="play" id="play" aria-label="播放"><span class="ico"></span></button>
     <p class="hint" id="hint">点一下，我唱给你听 ♪</p>
     <p class="now" id="now">♪ 生日快乐</p>
-
     <div class="seek" id="seek" role="slider" aria-label="播放进度"
          aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
       <div class="track"><i id="fill"></i></div>
@@ -378,7 +465,7 @@ body::before{
     <div class="times"><span id="t-cur">0:00</span><span id="t-dur">1:57</span></div>
   </section>
 
-  <!-- ================= 便签纸（改这里） ================= -->
+  <!-- ================= 便签（改这里） ================= -->
   <div class="note">
     <p>第一次见面的时候，没想到我们会一起经历这么多。</p>
     <p>这是我第一次陪你过生日。<br>我想，后面应该还有 70 个生日在等着我们。</p>
@@ -395,11 +482,7 @@ body::before{
     <div class="tracks" id="tracks"></div>
   </section>
 
-  <!-- ================= 底部按钮 ================= -->
-  <button class="blow" id="blow">
-    <span class="em">🕯️</span><span>吹蜡烛，许个愿</span>
-  </button>
-
+  <button class="blow" id="blow"><span class="em">🕯️</span><span>吹蜡烛，许个愿</span></button>
   <p class="foot">MADE WITH ♥ FOR YOU</p>
 </div>
 
@@ -415,10 +498,9 @@ body::before{
 <audio id="song" preload="auto" playsinline webkit-playsinline></audio>
 
 <script>
-/* ============================================================
+/* ==========================================================
    1) 歌曲表 —— 加歌只改这里
-   第 0 首是首页主打（生日歌），后面是其他歌
-   ============================================================ */
+   ========================================================== */
 var SONGS = [
   { f:'song.m4a',              t:'生日快乐',     d:'1:57' },
   { f:'songs/爱情讯息.m4a',     t:'爱情讯息',     d:'4:33' },
@@ -433,18 +515,19 @@ var SONGS = [
   { f:'songs/做你的茧.m4a',     t:'做你的茧',     d:'4:50' }
 ];
 
-/* ============================================================
-   2) 彩带（自己实现，不用 CDN）
-   ============================================================ */
+/* ==========================================================
+   2) 彩带：菱形 / 爱心 / 星星 / 纸片，自己实现不依赖 CDN
+   ========================================================== */
 (function confetti(){
   var cv = document.getElementById('cv');
   if (!cv || !cv.getContext) return;
   var ctx = cv.getContext('2d');
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce) { cv.style.display = 'none'; return; }
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    cv.style.display = 'none'; return;
+  }
 
   var W = 0, H = 0, DPR = 1;
-  var COLORS = ['#FFB3C6','#FF9AA2','#A2D2FF','#B5EAD7','#C7CEEA','#FFD670'];
+  var COLORS = ['#FFB3C6','#FF9AA2','#A2D2FF','#B5EAD7','#C7CEEA','#FFD670','#FFC9A8'];
   var ambient = [], burst = [];
 
   function rnd(a,b){ return a + Math.random()*(b-a); }
@@ -457,58 +540,58 @@ var SONGS = [
     ctx.setTransform(DPR,0,0,DPR,0,0);
     build();
   }
-
-  function makeP(startAnywhere){
+  function makeP(anywhere){
+    var r = Math.random();
     return {
-      x: rnd(0,W),
-      y: startAnywhere ? rnd(-H*0.3, H) : rnd(-40,-10),
-      w: rnd(4.5,9), h: rnd(7,14),
-      vy: rnd(.22,.72), sway: rnd(.5,1.4), ph: rnd(0,6.28),
+      x: rnd(0,W), y: anywhere ? rnd(-H*.3,H) : rnd(-46,-10),
+      w: rnd(4.5,9.5), h: rnd(7,14),
+      vy: rnd(.2,.68), sway: rnd(.5,1.5), ph: rnd(0,6.28),
       rot: rnd(0,6.28), vr: rnd(-.035,.035),
-      c: pick(COLORS), star: Math.random() < .28
+      c: pick(COLORS),
+      kind: r < .34 ? 'rect' : (r < .62 ? 'diamond' : (r < .82 ? 'star' : 'heart'))
     };
   }
-
   function build(){
-    var n = W < 430 ? 20 : 32;
+    var n = W < 430 ? 22 : 34;
     ambient = [];
     for (var i=0;i<n;i++) ambient.push(makeP(true));
   }
-
-  function star(ctx, r, r2){
-    ctx.beginPath();
+  function starPath(c, r, r2){
+    c.beginPath();
     for (var i=0;i<10;i++){
       var ang = -Math.PI/2 + i*Math.PI/5;
       var rr = (i%2) ? r2 : r;
       var x = Math.cos(ang)*rr, y = Math.sin(ang)*rr;
-      if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      i ? c.lineTo(x,y) : c.moveTo(x,y);
     }
-    ctx.closePath(); ctx.fill();
+    c.closePath(); c.fill();
   }
-
+  function heartPath(c, s){
+    c.beginPath();
+    c.moveTo(0, s*.32);
+    c.bezierCurveTo( s*.92, -s*.42,  s*1.05,  s*.62, 0, s*1.05);
+    c.bezierCurveTo(-s*1.05,  s*.62, -s*.92, -s*.42, 0, s*.32);
+    c.closePath(); c.fill();
+  }
   function draw(p){
     ctx.save();
     ctx.translate(p.x + Math.sin(p.ph)*p.sway*9, p.y);
     ctx.rotate(p.rot);
     ctx.fillStyle = p.c;
-    if (p.star) star(ctx, p.w*0.85, p.w*0.38);
+    if (p.kind === 'star')      starPath(ctx, p.w*.85, p.w*.38);
+    else if (p.kind === 'heart') heartPath(ctx, p.h*.55);
+    else if (p.kind === 'diamond') { ctx.rotate(Math.PI/4); ctx.fillRect(-p.w*.5,-p.w*.5,p.w,p.w); }
     else ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
     ctx.restore();
   }
-
   function frame(){
     ctx.clearRect(0,0,W,H);
-
     for (var i=0;i<ambient.length;i++){
       var p = ambient[i];
       p.y += p.vy; p.ph += .018; p.rot += p.vr;
-      if (p.y > H + 24) {
-        ambient[i] = makeP(false);
-        ambient[i].y = -20;
-      }
-      draw(p);
+      if (p.y > H + 26) { ambient[i] = makeP(false); ambient[i].y = -22; }
+      draw(ambient[i]);
     }
-
     for (var j=burst.length-1;j>=0;j--){
       var b = burst[j];
       b.vy += .14; b.x += b.vx; b.y += b.vy; b.vx *= .992; b.rot += b.vr; b.life--;
@@ -517,34 +600,33 @@ var SONGS = [
       draw(b);
       ctx.globalAlpha = 1;
     }
-
     requestAnimationFrame(frame);
   }
-
   window.birthdayBurst = function(cx, cy, n){
-    n = n || 80;
+    n = n || 90;
     for (var i=0;i<n;i++){
-      var a = (Math.PI*2*i)/n + Math.random()*.35;
-      var sp = rnd(3, 10);
+      var a = (Math.PI*2*i)/n + Math.random()*.36;
+      var sp = rnd(3, 10.5);
+      var r = Math.random();
       burst.push({
         x: cx, y: cy,
-        vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 3.4,
+        vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 3.6,
         w: rnd(5,11), h: rnd(8,15),
         rot: rnd(0,6.28), vr: rnd(-.22,.22),
-        c: pick(COLORS), star: Math.random() < .4,
-        life: 130 + (Math.random()*40|0)
+        c: pick(COLORS),
+        kind: r < .3 ? 'rect' : (r < .58 ? 'diamond' : (r < .8 ? 'star' : 'heart')),
+        life: 130 + ((Math.random()*40)|0)
       });
     }
   };
-
   window.addEventListener('resize', resize);
   resize();
   requestAnimationFrame(frame);
 })();
 
-/* ============================================================
-   3) 音乐播放器
-   ============================================================ */
+/* ==========================================================
+   3) 播放器 / 进度条 / 歌单 / 吹蜡烛
+   ========================================================== */
 (function player(){
   var audio  = document.getElementById('song');
   var btn    = document.getElementById('play');
@@ -609,37 +691,27 @@ var SONGS = [
     else start(false);
   });
 
-  /* ---- 进度条拖拽 ---- */
-  function ratioFrom(e){
-    var r = seek.getBoundingClientRect();
-    return (e.clientX - r.left) / r.width;
-  }
+  function ratioFrom(e){ var r = seek.getBoundingClientRect(); return (e.clientX - r.left) / r.width; }
   function seekTo(r){
     r = Math.max(0, Math.min(1, r));
     var d = audio.duration;
     if (d && isFinite(d)) {
-      audio.currentTime = r*d;
-      setProgress(r);
-      tCur.textContent = fmt(r*d);
+      audio.currentTime = r*d; setProgress(r); tCur.textContent = fmt(r*d);
     }
   }
   seek.addEventListener('pointerdown', function(e){
     if (!audio.duration || !isFinite(audio.duration)) return;
-    scrubbing = true;
-    seek.classList.add('dragging');
+    scrubbing = true; seek.classList.add('dragging');
     try { seek.setPointerCapture(e.pointerId); } catch(err){}
-    seekTo(ratioFrom(e));
-    e.preventDefault();
+    seekTo(ratioFrom(e)); e.preventDefault();
   });
   seek.addEventListener('pointermove', function(e){
     if (!scrubbing) return;
-    seekTo(ratioFrom(e));
-    e.preventDefault();
+    seekTo(ratioFrom(e)); e.preventDefault();
   });
   function endScrub(e){
     if (!scrubbing) return;
-    scrubbing = false;
-    seek.classList.remove('dragging');
+    scrubbing = false; seek.classList.remove('dragging');
     try { seek.releasePointerCapture(e.pointerId); } catch(err){}
   }
   seek.addEventListener('pointerup', endScrub);
@@ -651,16 +723,10 @@ var SONGS = [
   });
 
   audio.addEventListener('timeupdate', function(){ if (!scrubbing) paintProgress(); });
-  audio.addEventListener('loadedmetadata', function(){
-    tDur.textContent = fmt(audio.duration);
-    paintProgress();
-  });
-  audio.addEventListener('ended', function(){
-    playing = false; paint(); setProgress(1); hint.textContent = '再听一遍 ♪';
-  });
+  audio.addEventListener('loadedmetadata', function(){ tDur.textContent = fmt(audio.duration); paintProgress(); });
+  audio.addEventListener('ended', function(){ playing = false; paint(); setProgress(1); hint.textContent = '再听一遍 ♪'; });
   audio.addEventListener('error', function(){ hint.textContent = '这首没加载成功，换一首试试'; });
 
-  /* ---- 歌单 ---- */
   SONGS.forEach(function(s, i){
     var b = document.createElement('button');
     b.className = 'trk';
@@ -673,8 +739,7 @@ var SONGS = [
       e.stopPropagation();
       if (i === cur && playing) { audio.pause(); playing = false; paint(); hint.textContent = '点一下继续 ♪'; return; }
       hint.textContent = '正在播放 ♪';
-      load(i, true);
-      markTracks();
+      load(i, true); markTracks();
     });
     tracks.appendChild(b);
   });
@@ -688,19 +753,15 @@ var SONGS = [
 
   load(0, false);
 
-  /* 打开先试一次自动播放；iOS 拦下就静默等她点 */
-  window.addEventListener('load', function(){
-    setTimeout(function(){ start(true); }, 400);
-  });
+  window.addEventListener('load', function(){ setTimeout(function(){ start(true); }, 400); });
 
-  /* ---- 底部按钮：彩带爆炸 + 弹窗 + （没在放就）开始放歌 ---- */
   var mask = document.getElementById('mask');
   var blow = document.getElementById('blow');
   var popClose = document.getElementById('popClose');
 
   blow.addEventListener('click', function(){
     var r = blow.getBoundingClientRect();
-    if (window.birthdayBurst) window.birthdayBurst(r.left + r.width/2, r.top + r.height/2, 90);
+    if (window.birthdayBurst) window.birthdayBurst(r.left + r.width/2, r.top + r.height/2, 96);
     if (!playing) start(true);
     mask.classList.add('on');
   });
