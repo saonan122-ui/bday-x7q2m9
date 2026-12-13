@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#1a0a14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>生日快乐</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%82%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#f7e9ef;
+    --ink-dim:#c9aebb;
+    --rose:#ff9ec4;
+    --gold:#ffd9a0;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{height:100%}
+  body{
+    margin:0;
+    min-height:100vh;
+    min-height:100dvh;
+    padding:26px 18px calc(26px + env(safe-area-inset-bottom));
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    color:var(--ink);
+    background:radial-gradient(130% 90% at 50% -10%,#3d1533 0%,#1a0a14 55%,#0b0408 100%);
+    display:flex;flex-direction:column;
+    overflow-x:hidden;
+  }
+
+  /* ---------- 飘浮的心 ---------- */
+  .hearts{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+  .hearts i{
+    position:absolute;bottom:-40px;width:14px;height:14px;
+    background:var(--rose);opacity:.16;border-radius:50% 50% 50% 0;
+    transform:rotate(-45deg);
+    animation:float linear infinite;
+  }
+  .hearts i:nth-child(1){left:8%;  animation-duration:15s; animation-delay:0s;   width:11px;height:11px}
+  .hearts i:nth-child(2){left:22%; animation-duration:19s; animation-delay:2.5s; opacity:.10}
+  .hearts i:nth-child(3){left:37%; animation-duration:13s; animation-delay:1s;   width:17px;height:17px;opacity:.09}
+  .hearts i:nth-child(4){left:53%; animation-duration:21s; animation-delay:4s;   width:9px;height:9px}
+  .hearts i:nth-child(5){left:68%; animation-duration:16s; animation-delay:.5s;  opacity:.13}
+  .hearts i:nth-child(6){left:81%; animation-duration:18s; animation-delay:3s;   width:12px;height:12px;opacity:.08}
+  .hearts i:nth-child(7){left:92%; animation-duration:14s; animation-delay:5.5s}
+  .hearts i:nth-child(8){left:46%; animation-duration:24s; animation-delay:7s;   opacity:.07}
+  @keyframes float{
+    0%  {transform:translateY(0) rotate(-45deg) scale(.9);opacity:0}
+    12% {opacity:.16}
+    88% {opacity:.16}
+    100%{transform:translateY(-108vh) rotate(-45deg) scale(1.1);opacity:0}
+    100%{transform:translateY(-108dvh) rotate(-45deg) scale(1.1);opacity:0}
+  }
+
+  /* ---------- 卡片 ---------- */
+  .card{
+    position:relative;z-index:1;
+    width:100%;max-width:420px;min-width:0;margin:auto;
+    overflow-wrap:break-word;
+    padding:34px 24px 30px;
+    border-radius:26px;
+    background:linear-gradient(165deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
+    border:1px solid rgba(255,255,255,.11);
+    box-shadow:0 24px 60px -20px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.07);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    text-align:center;
+    animation:rise .8s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+  .kicker{
+    margin:0 0 18px;
+    font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;
+    color:var(--ink-dim);opacity:.75;
+  }
+
+  h1{
+    margin:0;
+    font-size:34px;font-weight:600;letter-spacing:.06em;line-height:1.25;
+    background:linear-gradient(100deg,#ffd9a0 0%,#ffe6c2 26%,#ffc2d8 62%,#ff9ec4 100%);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+  }
+  /* ↓↓↓ 改这里：她的名字 ↓↓↓ */
+  .name{margin:10px 0 0;font-size:16px;letter-spacing:.1em;color:var(--ink)}
+  /* ↑↑↑ */
+
+  .sub{
+    margin:14px auto 0;max-width:19em;
+    font-size:13px;line-height:1.9;color:var(--ink-dim);
+  }
+
+  /* ---------- 播放键 ---------- */
+  .play{
+    display:flex;align-items:center;justify-content:center;
+    margin:30px auto 0;
+    width:92px;height:92px;border-radius:50%;border:0;
+    background:radial-gradient(circle at 32% 28%,#ffe3b8,#ff9ec4 58%,#b8527f 100%);
+    box-shadow:0 0 0 1px rgba(255,255,255,.22),0 14px 34px -8px rgba(255,120,170,.55);
+    cursor:pointer;color:#2a0a1a;
+    transition:transform .18s ease,box-shadow .3s ease;
+    position:relative;
+  }
+  .play:active{transform:scale(.94)}
+  .play::after{ /* 呼吸环 */
+    content:"";position:absolute;inset:-9px;border-radius:50%;
+    border:1px solid rgba(255,190,215,.42);
+    animation:breathe 2.6s ease-out infinite;
+  }
+  @keyframes breathe{
+    0%  {transform:scale(.92);opacity:.85}
+    70% {transform:scale(1.18);opacity:0}
+    100%{transform:scale(1.18);opacity:0}
+  }
+  .play .ico{
+    display:block;width:0;height:0;
+    border-left:19px solid #2a0a1a;
+    border-top:12px solid transparent;
+    border-bottom:12px solid transparent;
+    margin-left:6px;
+    transition:all .2s ease;
+  }
+  /* 播放中：换成两根竖条 */
+  .is-playing .play::after{animation:none;opacity:0}
+  .is-playing .play .ico{
+    width:15px;height:19px;margin-left:0;
+    border:0;
+    border-left:5px solid #2a0a1a;
+    border-right:5px solid #2a0a1a;
+  }
+
+  .hint{
+    margin:16px 0 0;font-size:12.5px;letter-spacing:.06em;
+    color:var(--ink-dim);min-height:1.6em;
+    animation:hintPulse 2.4s ease-in-out infinite;
+  }
+  .is-playing .hint{animation:none}
+  @keyframes hintPulse{0%,100%{opacity:.55}50%{opacity:1}}
+
+  /* ---------- 进度 ---------- */
+  .bar{
+    margin:22px auto 0;width:100%;max-width:230px;height:2px;
+    background:rgba(255,255,255,.13);border-radius:2px;overflow:hidden;
+  }
+  .bar i{
+    display:block;height:100%;width:0%;border-radius:2px;
+    background:linear-gradient(90deg,var(--gold),var(--rose));
+    transition:width .25s linear;
+  }
+
+  /* ---------- 信 ---------- */
+  .letter{
+    margin:26px 0 0;padding-top:22px;
+    border-top:1px solid rgba(255,255,255,.09);
+    font-size:13.5px;line-height:2.15;color:var(--ink);
+    text-align:left;overflow-wrap:break-word;
+    max-height:0;opacity:0;overflow:hidden;
+    transition:max-height .9s ease,opacity .9s ease,margin .9s ease;
+  }
+  .letter.show{max-height:800px;opacity:.92}
+  .letter p{margin:0 0 1em}
+  .letter p:last-child{margin-bottom:0}
+  .sign{text-align:right;color:var(--ink-dim);font-size:12.5px;letter-spacing:.08em}
+
+  .foot{
+    margin:24px 0 0;font-size:10.5px;letter-spacing:.14em;
+    color:var(--ink-dim);opacity:.45;overflow-wrap:anywhere;
+  }
+  .err{color:#ffb3c8}
+</style>
+</head>
+<body>
+
+<div class="hearts" aria-hidden="true">
+  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+</div>
+
+<main class="card" id="card">
+  <p class="kicker">A song for your birthday</p>
+
+  <!-- ↓↓↓ 改这里：标题 ↓↓↓ -->
+  <h1>生日快乐</h1>
+  <p class="name">给小陈宝宝</p>
+  <p class="sub">这首歌是我唱给你的。<br>唱得不好的地方，你就当是我故意的。</p>
+  <!-- ↑↑↑ -->
+
+  <button class="play" id="play" aria-label="播放">
+    <span class="ico"></span>
+  </button>
+
+  <p class="hint" id="hint">点一下，我唱给你听 ♪</p>
+
+  <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+
+  <!-- ↓↓↓ 改这里：想说的话，播放后才会浮现 ↓↓↓ -->
+  <div class="letter" id="letter">
+    <p>第一次见面的时候，没想到我们会一起经历这么多。</p>
+    <p>这是我第一次陪你过生日。<br>我想，后面应该还有 70 个生日在等着我们。</p>
+    <p>我爱你。</p>
+    <p class="sign">—— 小詹宝宝</p>
+  </div>
+  <!-- ↑↑↑ -->
+
+  <p class="foot">TAP · LISTEN · HAPPY BIRTHDAY</p>
+</main>
+
+<audio id="song" preload="auto" playsinline webkit-playsinline>
+  <!-- 当前录音是 m4a（苹果原生格式，Safari 原生支持）；以后换成 mp3 就把下面两行顺序对调 -->
+  <source src="song.m4a" type="audio/mp4">
+  <source src="song.mp3" type="audio/mpeg">
+</audio>
+
+<noscript>
+  <p style="position:fixed;bottom:16px;width:100%;text-align:center;font-size:13px;color:#c9aebb">
+    请在浏览器中打开，或直接访问 song.m4a
+  </p>
+</noscript>
+
+<script>
+(function () {
+  var audio  = document.getElementById('song');
+  var btn    = document.getElementById('play');
+  var hint   = document.getElementById('hint');
+  var fill   = document.getElementById('fill');
+  var letter = document.getElementById('letter');
+  var card   = document.getElementById('card');
+
+  var playing = false;
+  var revealed = false;
+
+  function reveal() {
+    if (revealed) return;
+    revealed = true;
+    letter.classList.add('show');
+  }
+
+  function paint() {
+    card.classList.toggle('is-playing', playing);
+    btn.setAttribute('aria-label', playing ? '暂停' : '播放');
+  }
+
+  function start() {
+    var p = audio.play();
+    if (!p || typeof p.then !== 'function') {  // 老浏览器
+      playing = true; paint(); reveal(); return;
+    }
+    p.then(function () {
+      playing = true; paint(); reveal();
+    }).catch(function () {
+      playing = false; paint();
+      hint.textContent = '点一下按钮，我唱给你听 ♪';
+    });
+  }
+
+  btn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (playing) {
+      audio.pause(); playing = false; paint();
+      hint.textContent = '点一下继续 ♪';
+    } else {
+      start();
+    }
+  });
+
+  // 整个卡片点一下也能听（除按钮外）
+  card.addEventListener('click', function () {
+    if (!playing) start();
+  });
+
+  audio.addEventListener('timeupdate', function () {
+    if (audio.duration) {
+      fill.style.width = (audio.currentTime / audio.duration * 100) + '%';
+    }
+  });
+
+  audio.addEventListener('ended', function () {
+    playing = false; paint();
+    fill.style.width = '100%';
+    hint.textContent = '再听一遍 ♪';
+  });
+
+  audio.addEventListener('error', function () {
+    hint.textContent = '（音频没加载成功：确认 song.m4a 已上传到同一目录）';
+    hint.classList.add('err');
+  });
+
+  // 打开页面先试一次自动播放：能成就直接响，被拦也不打扰
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      var p = audio.play();
+      if (p && typeof p.then === 'function') {
+        p.then(function () {
+          playing = true; paint(); reveal();
+        }).catch(function () { /* 被拦截，保持静默，等她自己点 */ });
+      }
+    }, 400);
+  });
+})();
+</script>
+</body>
+</html>
