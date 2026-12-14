@@ -754,6 +754,7 @@ var SONGS = [
   var lcCur      = document.getElementById('lcCur');
   var lcNext     = document.getElementById('lcNext');
   var lcInner    = document.getElementById('lcInner');
+  var lyricHint  = document.querySelector('.lyric-hint');
   var panel      = document.getElementById('lyricPanel');
   var panelBody  = document.getElementById('lyricBody');
   var lyricTitle = document.getElementById('lyricTitle');
@@ -820,6 +821,10 @@ var SONGS = [
     var mOff = /[?&]off=(-?[\d.]+)/.exec(location.search);
     if (mOff) LYRIC_OFFSET = parseFloat(mOff[1]) || 0;
   }catch(e){}
+  /* 自检开关：网址加 ?dbg=1 时，歌词区下面会显示当前生效的偏移量，
+     用来确认「我上传的这份到底是不是新版」 */
+  var DEBUG_LYRIC = false;
+  try{ DEBUG_LYRIC = /[?&]dbg=1/.test(location.search); }catch(e){}
 
   function setupLyrics(i){
     LYR = (typeof LYRICS !== 'undefined' && LYRICS && LYRICS[i]) ? LYRICS[i] : null;
@@ -833,6 +838,9 @@ var SONGS = [
     panelEls = [];
     if (!LYR){ lyricBox.hidden = true; closePanel(); return; }
     lyricBox.hidden = false;
+    if (DEBUG_LYRIC && lyricHint){
+      lyricHint.textContent = '新版本 · offset ' + LYRIC_OFFSET.toFixed(2) + 's';
+    }
     lyricTitle.textContent = '♪ ' + SONGS[i].t;
     for (var k = 0; k < LYR.length; k++){
       var p = document.createElement('p');
