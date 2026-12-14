@@ -821,9 +821,9 @@ var SONGS = [
     var mOff = /[?&]off=(-?[\d.]+)/.exec(location.search);
     if (mOff) LYRIC_OFFSET = parseFloat(mOff[1]) || 0;
   }catch(e){}
-  /* 变色起手量（单位：字）。1 = 换行瞬间第一个字就已经变色；
-     想更激进可试 1.5 或 2。网址加 ?fill=1.5 可临时试，不用重新上传 */
-  var LYRIC_FILL_MIN = 1;
+  /* 变色起手量（单位：字）。已经试定 1.8 = 换行瞬间约 1.8 个字宽已变色；
+     想再激进可在网址加 ?fill=2 临时试，不用重新上传 */
+  var LYRIC_FILL_MIN = 1.8;
   try{
     var mFill = /[?&]fill=([\d.]+)/.exec(location.search);
     if (mFill) LYRIC_FILL_MIN = parseFloat(mFill[1]) || 0;
