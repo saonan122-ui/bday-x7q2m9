@@ -142,6 +142,70 @@ body::before{
 .seek.dragging .knob{transform:scale(1.22)}
 .times{display:flex;justify-content:space-between;margin:2px 4px 0;font-size:11.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
 
+/* ============ 歌词（两行紧凑显示） ============ */
+.lyric{
+  margin:14px 0 0;padding:11px 6px 2px;
+  border-top:2px dashed rgba(122,78,74,.22);
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.lyr{
+  margin:0;text-align:center;white-space:nowrap;overflow:hidden;
+  font-weight:700;line-height:1.55;letter-spacing:.02em;
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+}
+/* 待播放：蓝色 */
+.lyr.up{background-image:linear-gradient(#7fb8f0,#7fb8f0)}
+/* 已唱过：淡咖灰 */
+.lyr.past{background-image:linear-gradient(#ccb6b0,#ccb6b0)}
+/* 正在播放：放大 + 紫→黄 按进度推进，未唱部分蓝色 */
+.lyr.cur{
+  background-image:linear-gradient(90deg,
+    #9a5cff 0%,
+    #ffd670 var(--p,0%),
+    #8fc0f2 var(--p,0%),
+    #8fc0f2 100%);
+}
+#lcCur{font-size:20px;min-height:1.55em}
+#lcNext{font-size:13.5px;min-height:1.55em;margin-top:1px}
+.lyric-hint{margin:5px 0 0;font-size:10px;letter-spacing:.1em;color:var(--ink-2);opacity:.85;text-align:center}
+
+/* ============ 歌词全文面板 ============ */
+.lyric-mask{
+  position:fixed;inset:0;z-index:24;background:rgba(122,78,74,.42);
+  display:flex;align-items:center;justify-content:center;padding:16px;
+  opacity:0;pointer-events:none;transition:opacity .25s ease;
+}
+.lyric-mask.on{opacity:1;pointer-events:auto}
+.lyric-card{
+  width:100%;max-width:400px;max-height:84vh;
+  display:flex;flex-direction:column;
+  background:var(--cream);border:var(--line) solid var(--ink);border-radius:24px;
+  box-shadow:0 9px 0 rgba(255,179,198,.95),0 22px 40px -18px rgba(122,78,74,.5);
+  transform:scale(.92) rotate(-.6deg);opacity:0;
+  transition:transform .32s cubic-bezier(.34,1.56,.64,1),opacity .25s ease;
+}
+.lyric-mask.on .lyric-card{transform:scale(1) rotate(0);opacity:1}
+.lyric-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:13px 16px;border-bottom:2px dashed rgba(122,78,74,.25);
+  font-size:13px;font-weight:700;flex:0 0 auto;
+}
+.lyric-head button{
+  padding:6px 14px;border-radius:12px;border:2.6px solid var(--ink);
+  background:var(--pink);color:var(--ink);font-family:inherit;
+  font-size:12.5px;font-weight:700;cursor:pointer;
+  box-shadow:0 3px 0 rgba(255,143,174,.95);
+  transition:transform .14s cubic-bezier(.34,1.56,.64,1),box-shadow .14s ease;
+}
+.lyric-head button:active{transform:translateY(3px);box-shadow:none}
+.lyric-body{
+  flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:16px 14px 26px;
+}
+.lyric-body .lyr{font-size:15px;line-height:2.15}
+.lyric-body .lyr.cur{font-size:18px}
+
 /* ============ 便签纸 ============ */
 .note{
   position:relative;margin:22px 5px 0;padding:25px 20px 20px;
@@ -431,6 +495,13 @@ body::before{
       <b class="knob" id="knob"></b>
     </div>
     <div class="times"><span id="t-cur">0:00</span><span id="t-dur">1:57</span></div>
+
+    <!-- 歌词：两行紧凑显示，点一下展开全文 -->
+    <div class="lyric" id="lyric" hidden>
+      <p class="lyr cur" id="lcCur"></p>
+      <p class="lyr up" id="lcNext"></p>
+      <p class="lyric-hint">点一下 · 看完整歌词</p>
+    </div>
   </section>
 
   <!-- ================= 便签（改这里） ================= -->
@@ -463,9 +534,60 @@ body::before{
   </div>
 </div>
 
+<!-- 歌词全文面板 -->
+<div class="lyric-mask" id="lyricPanel">
+  <div class="lyric-card">
+    <div class="lyric-head">
+      <span id="lyricTitle">♪ 生日快乐</span>
+      <button id="lyricClose">收起</button>
+    </div>
+    <div class="lyric-body" id="lyricBody"></div>
+  </div>
+</div>
+
 <audio id="song" preload="auto" playsinline webkit-playsinline></audio>
 
 <script>
+/* ==========================================================
+   歌词表：键 = 歌曲在 SONGS 里的下标，值 = [秒数, 这一句]
+   现在只有 0 号歌（生日快乐）有歌词；想给别的歌加，加一个键即可
+   ========================================================== */
+var LYRICS = {
+  0: [
+    [3,   'Happy birthday to you~'],
+    [6,   'Happy birthday to you~'],
+    [10,  'Happy birthday to you~'],
+    [14,  'Happy birthday toooo~'],
+    [17,  '突然，秒针悄悄经过了凌晨12点'],
+    [22,  '一个美好灵魂降临这世间'],
+    [27,  '十一月二十的二零零二年'],
+    [31,  '这首歌她应该不会太讨厌'],
+    [35,  '是你 诞生在了这片精彩天地'],
+    [40,  '哦我 为了紫萱才活到了今天'],
+    [44,  '希望 你从此生活快乐又健康'],
+    [48,  '未来 遗忘那些不开心的失望'],
+    [53,  '要一直保持你明媚的笑容'],
+    [56,  '让坏事情要它们全都落空'],
+    [60,  '希望你永远都会记得'],
+    [62,  '我们所有的快乐'],
+    [64,  '所以我想请你的未来和我'],
+    [69,  '快乐放声 提高分贝'],
+    [71,  '忘掉从前 所有狼狈'],
+    [73,  '已经到达 新的年岁'],
+    [75,  '从此你都会有我陪'],
+    [78,  '不要后悔以前的劳累'],
+    [80,  '繁星在夜空下才显得珍贵'],
+    [84,  '戴上缤纷锥桶帽'],
+    [86,  '彩色蜡烛吹吹掉'],
+    [88,  '庆祝新岁的更好'],
+    [90,  '请保持好你的微笑'],
+    [94,  'Happy birthday to you~'],
+    [98,  '接好我的祝福'],
+    [102, 'Happy birthday to you~'],
+    [107, '祝你生日~快~乐~']
+  ]
+};
+
 /* ==========================================================
    1) 歌曲表 —— 加歌只改这里
    ========================================================== */
@@ -610,6 +732,15 @@ var SONGS = [
   var toggle = document.getElementById('listToggle');
   var toggleText = document.getElementById('toggleText');
 
+  /* 歌词相关元素 */
+  var lyricBox   = document.getElementById('lyric');
+  var lcCur      = document.getElementById('lcCur');
+  var lcNext     = document.getElementById('lcNext');
+  var panel      = document.getElementById('lyricPanel');
+  var panelBody  = document.getElementById('lyricBody');
+  var lyricTitle = document.getElementById('lyricTitle');
+  var lyricClose = document.getElementById('lyricClose');
+
   var cur = 0, playing = false, scrubbing = false;
 
   function srcOf(i){ return SONGS[i].f.split('/').map(encodeURIComponent).join('/'); }
@@ -637,7 +768,10 @@ var SONGS = [
     var s = d > 0 ? fmt(d) : ((SONGS[cur] && SONGS[cur].d) || '--:--');
     if (tDur.textContent !== s) tDur.textContent = s;
   }
-  function paint(){ music.classList.toggle('is-playing', playing); }
+  function paint(){
+    music.classList.toggle('is-playing', playing);
+    if (playing) startLoop(); else stopLoop();
+  }
   function setProgress(r){
     var p = Math.max(0, Math.min(1, r)) * 100;
     fill.style.width = p + '%';
@@ -652,6 +786,115 @@ var SONGS = [
     var rows = tracks.querySelectorAll('.trk');
     for (var i=0;i<rows.length;i++) rows[i].classList.toggle('on', +rows[i].getAttribute('data-i') === cur);
   }
+
+  /* ================= 歌词 ================= */
+  var LYR = null, lyrIdx = -2, panelEls = [], rafId = 0;
+  var ignoreScrollUntil = 0, userScrollUntil = 0;
+
+  function setupLyrics(i){
+    LYR = (typeof LYRICS !== 'undefined' && LYRICS && LYRICS[i]) ? LYRICS[i] : null;
+    lyrIdx = -2;
+    lcCur.textContent = '';
+    lcNext.textContent = '';
+    lcCur.className = 'lyr cur';
+    lcNext.className = 'lyr up';
+    lcCur.style.removeProperty('--p');
+    panelBody.innerHTML = '';
+    panelEls = [];
+    if (!LYR){ lyricBox.hidden = true; closePanel(); return; }
+    lyricBox.hidden = false;
+    lyricTitle.textContent = '♪ ' + SONGS[i].t;
+    for (var k = 0; k < LYR.length; k++){
+      var p = document.createElement('p');
+      p.className = 'lyr up';
+      p.textContent = LYR[k][1];
+      panelBody.appendChild(p);
+      panelEls.push(p);
+    }
+  }
+
+  function lyrFind(t){
+    if (!LYR) return -1;
+    var idx = -1;
+    for (var k = 0; k < LYR.length; k++){
+      if (t >= LYR[k][0]) idx = k; else break;
+    }
+    return idx;
+  }
+
+  function updateLyric(){
+    if (!LYR) return;
+    var t = audio.currentTime || 0;
+    var idx = lyrFind(t);
+    if (idx !== lyrIdx){
+      lyrIdx = idx;
+      if (idx < 0){
+        lcCur.textContent = '';
+        lcNext.textContent = LYR[0] ? LYR[0][1] : '';
+      } else {
+        lcCur.textContent = LYR[idx][1];
+        lcNext.textContent = LYR[idx + 1] ? LYR[idx + 1][1] : '';
+      }
+      lcCur.className = 'lyr cur';
+      lcNext.className = 'lyr up';
+      for (var k = 0; k < panelEls.length; k++){
+        panelEls[k].className = 'lyr ' + (k < idx ? 'past' : (k === idx ? 'cur' : 'up'));
+        if (k !== idx) panelEls[k].style.removeProperty('--p');
+      }
+      scrollToCurrent();
+    }
+    if (idx >= 0){
+      var s = LYR[idx][0];
+      var e = LYR[idx + 1] ? LYR[idx + 1][0] : (durationOf() || (s + 6));
+      var p = e > s ? (t - s) / (e - s) : 0;
+      p = p < 0 ? 0 : (p > 1 ? 1 : p);
+      var pct = (p * 100).toFixed(1) + '%';
+      lcCur.style.setProperty('--p', pct);
+      if (panelEls[idx]) panelEls[idx].style.setProperty('--p', pct);
+    }
+  }
+
+  /* 播放时用 rAF 让变色更顺滑（timeupdate 只有每秒 4 次，会很跳） */
+  function startLoop(){
+    if (rafId) return;
+    function tick(){
+      updateLyric();
+      rafId = playing ? requestAnimationFrame(tick) : 0;
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+  function stopLoop(){
+    if (rafId){ cancelAnimationFrame(rafId); rafId = 0; }
+  }
+
+  function scrollToCurrent(){
+    if (!panel.classList.contains('on')) return;
+    if (Date.now() < userScrollUntil) return;
+    var el = panelEls[lyrIdx >= 0 ? lyrIdx : 0];
+    if (!el) return;
+    var r = el.getBoundingClientRect();
+    var b = panelBody.getBoundingClientRect();
+    var target = panelBody.scrollTop + (r.top - b.top) - panelBody.clientHeight / 2 + r.height / 2;
+    ignoreScrollUntil = Date.now() + 900;
+    if (panelBody.scrollTo) panelBody.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
+    else panelBody.scrollTop = Math.max(0, target);
+  }
+  panelBody.addEventListener('scroll', function(){
+    if (Date.now() < ignoreScrollUntil) return;
+    userScrollUntil = Date.now() + 4000;   /* 她自己滑了，4 秒内不抢滚动 */
+  });
+
+  function openPanel(){
+    if (!LYR) return;
+    panel.classList.add('on');
+    updateLyric();
+    setTimeout(scrollToCurrent, 80);
+  }
+  function closePanel(){ panel.classList.remove('on'); }
+
+  lyricBox.addEventListener('click', function(e){ e.stopPropagation(); openPanel(); });
+  lyricClose.addEventListener('click', function(e){ e.stopPropagation(); closePanel(); });
+  panel.addEventListener('click', function(e){ if (e.target === panel) closePanel(); });
   function load(i, playNow){
     cur = i;
     audio.src = srcOf(i);
@@ -660,6 +903,7 @@ var SONGS = [
     tCur.textContent = '0:00';
     tDur.textContent = SONGS[i].d || '--:--';
     markTracks();
+    setupLyrics(i);
     if (playNow) start(false);
   }
   function start(silent){
@@ -710,7 +954,7 @@ var SONGS = [
     if (e.key === 'ArrowRight') { seekTo(audio.currentTime/kd + .03); e.preventDefault(); }
   });
 
-  audio.addEventListener('timeupdate', function(){ if (!scrubbing) paintProgress(); });
+  audio.addEventListener('timeupdate', function(){ if (!scrubbing) paintProgress(); updateLyric(); });
   ['loadedmetadata','durationchange','canplay','canplaythrough','progress','timeupdate']
     .forEach(function(ev){ audio.addEventListener(ev, applyDuration); });
   audio.addEventListener('loadedmetadata', paintProgress);
