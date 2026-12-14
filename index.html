@@ -816,10 +816,17 @@ var SONGS = [
         …tcloudbaseapp.com/?off=0.6     （0.6 秒）
         …tcloudbaseapp.com/?off=0.9     （再快一点）
      试到满意后，把下面对默认值 0.42 改成你试出来的数字即可。 */
-  var LYRIC_OFFSET = 0.42;
+  var LYRIC_OFFSET = 0.8;
   try{
     var mOff = /[?&]off=(-?[\d.]+)/.exec(location.search);
     if (mOff) LYRIC_OFFSET = parseFloat(mOff[1]) || 0;
+  }catch(e){}
+  /* 变色起手量（单位：字）。1 = 换行瞬间第一个字就已经变色；
+     想更激进可试 1.5 或 2。网址加 ?fill=1.5 可临时试，不用重新上传 */
+  var LYRIC_FILL_MIN = 1;
+  try{
+    var mFill = /[?&]fill=([\d.]+)/.exec(location.search);
+    if (mFill) LYRIC_FILL_MIN = parseFloat(mFill[1]) || 0;
   }catch(e){}
   /* 自检开关：网址加 ?dbg=1 时，歌词区下面会显示当前生效的偏移量，
      用来确认「我上传的这份到底是不是新版」 */
@@ -839,7 +846,7 @@ var SONGS = [
     if (!LYR){ lyricBox.hidden = true; closePanel(); return; }
     lyricBox.hidden = false;
     if (DEBUG_LYRIC && lyricHint){
-      lyricHint.textContent = '新版本 · offset ' + LYRIC_OFFSET.toFixed(2) + 's';
+      lyricHint.textContent = '新版本 · offset ' + LYRIC_OFFSET.toFixed(2) + 's · 起手 ' + LYRIC_FILL_MIN + ' 字';
     }
     lyricTitle.textContent = '♪ ' + SONGS[i].t;
     for (var k = 0; k < LYR.length; k++){
@@ -902,7 +909,13 @@ var SONGS = [
       var e = LYR[idx + 1] ? LYR[idx + 1][0] : (durationOf() || (s + 6));
       var p = e > s ? (t - s) / (e - s) : 0;
       p = p < 0 ? 0 : (p > 1 ? 1 : p);
-      var pct = (p * 100).toFixed(1) + '%';
+      /* 换行瞬间就让第一个字变色：把「一个字」的宽度当作起手量，
+         再线性映射到句末刚好填满。字数越少起手比例越大，短句不会慢吞吞 */
+      var plain = (LYR[idx][1] || '').replace(/\s/g, '');
+      var chars = plain.length || 1;
+      var head = Math.min(0.6, LYRIC_FILL_MIN / chars);
+      var pv = head + (1 - head) * p;
+      var pct = (pv * 100).toFixed(1) + '%';
       lcCur.style.setProperty('--p', pct);
       if (panelEls[idx]) panelEls[idx].style.setProperty('--p', pct);
     }
