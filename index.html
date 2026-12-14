@@ -170,6 +170,20 @@ body::before{
 #lcNext{font-size:13.5px;min-height:1.55em;margin-top:1px}
 .lyric-hint{margin:5px 0 0;font-size:10px;letter-spacing:.1em;color:var(--ink-2);opacity:.85;text-align:center}
 
+/* 换句时的滚动动效：旧句上滑淡出 → 从下方滑入，换字藏在中点 */
+.lyric-stage{overflow:hidden;padding:2px 0}
+.lyric-inner{will-change:transform,opacity}
+.lyric-inner.scroll{animation:lyricScroll .46s cubic-bezier(.4,0,.2,1)}
+@keyframes lyricScroll{
+  0%   {transform:translateY(0);opacity:1}
+  32%  {transform:translateY(-16px);opacity:0}
+  33%  {transform:translateY(16px);opacity:0}
+  100% {transform:translateY(0);opacity:1}
+}
+@media (prefers-reduced-motion: reduce){
+  .lyric-inner.scroll{animation:none}
+}
+
 /* ============ 歌词全文面板 ============ */
 .lyric-mask{
   position:fixed;inset:0;z-index:24;background:rgba(122,78,74,.42);
@@ -498,8 +512,12 @@ body::before{
 
     <!-- 歌词：两行紧凑显示，点一下展开全文 -->
     <div class="lyric" id="lyric" hidden>
-      <p class="lyr cur" id="lcCur"></p>
-      <p class="lyr up" id="lcNext"></p>
+      <div class="lyric-stage">
+        <div class="lyric-inner" id="lcInner">
+          <p class="lyr cur" id="lcCur"></p>
+          <p class="lyr up" id="lcNext"></p>
+        </div>
+      </div>
       <p class="lyric-hint">点一下 · 看完整歌词</p>
     </div>
   </section>
@@ -736,6 +754,7 @@ var SONGS = [
   var lyricBox   = document.getElementById('lyric');
   var lcCur      = document.getElementById('lcCur');
   var lcNext     = document.getElementById('lcNext');
+  var lcInner    = document.getElementById('lcInner');
   var panel      = document.getElementById('lyricPanel');
   var panelBody  = document.getElementById('lyricBody');
   var lyricTitle = document.getElementById('lyricTitle');
@@ -790,6 +809,8 @@ var SONGS = [
   /* ================= 歌词 ================= */
   var LYR = null, lyrIdx = -2, panelEls = [], rafId = 0;
   var ignoreScrollUntil = 0, userScrollUntil = 0;
+  var scrollTimer = 0;
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   function setupLyrics(i){
     LYR = (typeof LYRICS !== 'undefined' && LYRICS && LYRICS[i]) ? LYRICS[i] : null;
@@ -822,19 +843,39 @@ var SONGS = [
     return idx;
   }
 
+  /* 换句：跑一次上滑/滑入动画，换字发生在两行都不可见的中点，
+     这样即使连唱三句一样的「Happy birthday to you~」也能看出动了 */
+  function swapLyric(curText, nextText){
+    if (reduceMotion || scrubbing || !lcInner){
+      lcCur.textContent = curText;
+      lcNext.textContent = nextText;
+      return;
+    }
+    lcInner.classList.remove('scroll');
+    void lcInner.offsetWidth;            /* 强制重排，让动画能连续重复触发 */
+    lcInner.classList.add('scroll');
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(function(){
+      lcCur.textContent = curText;
+      lcNext.textContent = nextText;
+    }, 145);                             /* ≈ 动画 32% 处，画面全透明 */
+  }
+
   function updateLyric(){
     if (!LYR) return;
     var t = audio.currentTime || 0;
     var idx = lyrFind(t);
     if (idx !== lyrIdx){
       lyrIdx = idx;
+      var nCur, nNext;
       if (idx < 0){
-        lcCur.textContent = '';
-        lcNext.textContent = LYR[0] ? LYR[0][1] : '';
+        nCur = '';
+        nNext = LYR[0] ? LYR[0][1] : '';
       } else {
-        lcCur.textContent = LYR[idx][1];
-        lcNext.textContent = LYR[idx + 1] ? LYR[idx + 1][1] : '';
+        nCur = LYR[idx][1];
+        nNext = LYR[idx + 1] ? LYR[idx + 1][1] : '';
       }
+      swapLyric(nCur, nNext);
       lcCur.className = 'lyr cur';
       lcNext.className = 'lyr up';
       for (var k = 0; k < panelEls.length; k++){
