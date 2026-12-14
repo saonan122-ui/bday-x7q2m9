@@ -811,8 +811,15 @@ var SONGS = [
   var scrollTimer = 0;
   var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   /* 歌词整体偏移（秒）：正数 = 提前，负数 = 延后。
-     觉得歌词还是慢就把这个数字调大（0.2、0.3），觉得早了就调小或改成 0 */
-  var LYRIC_OFFSET = 0.12;
+     临时微调不用改文件也不用重新上传：在网址后面加 ?off= 即可，例如
+        …tcloudbaseapp.com/?off=0.6     （0.6 秒）
+        …tcloudbaseapp.com/?off=0.9     （再快一点）
+     试到满意后，把下面对默认值 0.42 改成你试出来的数字即可。 */
+  var LYRIC_OFFSET = 0.42;
+  try{
+    var mOff = /[?&]off=(-?[\d.]+)/.exec(location.search);
+    if (mOff) LYRIC_OFFSET = parseFloat(mOff[1]) || 0;
+  }catch(e){}
 
   function setupLyrics(i){
     LYR = (typeof LYRICS !== 'undefined' && LYRICS && LYRICS[i]) ? LYRICS[i] : null;
