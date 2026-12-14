@@ -173,11 +173,10 @@ body::before{
 /* 换句时的滚动动效：旧句上滑淡出 → 从下方滑入，换字藏在中点 */
 .lyric-stage{overflow:hidden;padding:2px 0}
 .lyric-inner{will-change:transform,opacity}
-.lyric-inner.scroll{animation:lyricScroll .46s cubic-bezier(.4,0,.2,1)}
+.lyric-inner.scroll{animation:lyricScroll .28s cubic-bezier(.22,.9,.3,1.05)}
 @keyframes lyricScroll{
-  0%   {transform:translateY(0);opacity:1}
-  32%  {transform:translateY(-16px);opacity:0}
-  33%  {transform:translateY(16px);opacity:0}
+  0%   {transform:translateY(13px);opacity:.15}
+  60%  {opacity:1}
   100% {transform:translateY(0);opacity:1}
 }
 @media (prefers-reduced-motion: reduce){
@@ -811,6 +810,9 @@ var SONGS = [
   var ignoreScrollUntil = 0, userScrollUntil = 0;
   var scrollTimer = 0;
   var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  /* 歌词整体偏移（秒）：正数 = 提前，负数 = 延后。
+     觉得歌词还是慢就把这个数字调大（0.2、0.3），觉得早了就调小或改成 0 */
+  var LYRIC_OFFSET = 0.12;
 
   function setupLyrics(i){
     LYR = (typeof LYRICS !== 'undefined' && LYRICS && LYRICS[i]) ? LYRICS[i] : null;
@@ -846,24 +848,20 @@ var SONGS = [
   /* 换句：跑一次上滑/滑入动画，换字发生在两行都不可见的中点，
      这样即使连唱三句一样的「Happy birthday to you~」也能看出动了 */
   function swapLyric(curText, nextText){
-    if (reduceMotion || scrubbing || !lcInner){
-      lcCur.textContent = curText;
-      lcNext.textContent = nextText;
-      return;
-    }
+    /* 到点立刻换字；动画只负责"滑入"的观感，绝不再把换字往后推。
+       之前为换取"淡出→滑入"效果把换字延迟 145ms、动画又长达 460ms，
+       结果整首歌的歌词看起来都晚了约半秒。 */
+    lcCur.textContent = curText;
+    lcNext.textContent = nextText;
+    if (reduceMotion || scrubbing || !lcInner) return;
     lcInner.classList.remove('scroll');
     void lcInner.offsetWidth;            /* 强制重排，让动画能连续重复触发 */
     lcInner.classList.add('scroll');
-    clearTimeout(scrollTimer);
-    scrollTimer = setTimeout(function(){
-      lcCur.textContent = curText;
-      lcNext.textContent = nextText;
-    }, 145);                             /* ≈ 动画 32% 处，画面全透明 */
   }
 
   function updateLyric(){
     if (!LYR) return;
-    var t = audio.currentTime || 0;
+    var t = (audio.currentTime || 0) + LYRIC_OFFSET;
     var idx = lyrFind(t);
     if (idx !== lyrIdx){
       lyrIdx = idx;
